@@ -1,0 +1,25 @@
+.guide-toggle{position:absolute;z-index:3;right:16px;top:14px;background:#ffffffeb;font-size:12px;color:#466181;border:1px solid #d7e5f2;padding:7px 12px;border-radius:24px}
+.guide-toggle[aria-pressed=true]{color:#126c68;background:#f3fffd}
+.idea{margin-left:12px;background:#ffffffd9;border:1px solid #b3dcd9;color:#126c68;border-radius:30px}
+.guideOn .intro p,.guideOn .guideNote,#info{display:flex;align-items:center;gap:10px}
+.guideOn .intro p{color:#305377;font-size:15px;letter-spacing:0}
+.guideOn .intro p:before,.guideOn .guideNote:before,.guideOn #studio:not(.zen) #info:before{
+ content:'';flex:none;width:42px;height:42px;border-radius:50%;background:white url(club-mascot.jpeg) 99.45% var(--face,9%) / auto 470% no-repeat;box-shadow:0 0 0 2px #fff,0 2px 8px #1d465620;pointer-events:none}
+[data-mood=study]{--face:81.5%}
+[data-mood=serious]{--face:45%}
+#info[data-mood=serious],#modal[data-mood=serious] .guideTip{color:#ae3e53}
+.guideOn #modal:before{background-position:99.45% var(--face,9%)}
+.guideOn #modal[data-mood=serious]:before{box-shadow:0 0 0 4px #ffe0e5}
+.guideOn #modal h2{margin-bottom:14px;padding-top:9px}
+.guideTip,.guideNote{background:#edf9fa;border-radius:12px;padding:9px 12px;clear:both}
+#modal[data-mood=serious] .guideTip{background:#fff1f2;color:#9a344c}
+.guideNote{display:none}
+.guideOn #studio:not(.zen) #info:before{height:32px;width:32px;box-shadow:none}
+#studio .foot{min-height:48px}
+#info{pointer-events:none;min-height:34px}
+@media(max-width:900px){.idea{padding:9px;font-size:13px;margin-left:6px}.guideOn .intro p{font-size:13px;gap:6px}.guideOn .intro p:before{width:32px;height:32px}.guide-toggle{right:9px;top:9px;padding:6px 9px;font-size:11px}}
+@media(min-width:621px) and (max-width:760px){.guideOn .intro p{max-width:46%;min-height:44px}.guideOn .intro{padding-left:3%}}
+@media(max-width:620px){#lobby .hero{height:calc(65vw + 165px)}.guideOn .intro h1{margin-bottom:8px}.guideOn .intro p{margin-bottom:12px}.guide-toggle{left:10px;right:auto}}
+@media(max-width:560px){#studio .foot{display:grid;grid-template-columns:1fr;gap:0}#info{min-height:36px;line-height:1.35}.guideOn #studio:not(.zen) #info:before{height:30px;width:30px}}
+@media(max-width:360px){#lobby #new,.idea{font-size:12px;padding:9px}.idea{margin-left:4px}.guideOn .intro p{font-size:12px}}
+

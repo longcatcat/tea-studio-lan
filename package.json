@@ -1,0 +1,11 @@
+{
+  "name": "tea-studio-lan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "黑骑舞动漫社 · 局域网多人合绘茶会",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node lan-server.cjs",
+    "test": "node --test smoke.test.cjs"
+  }
+}

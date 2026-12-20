@@ -1,0 +1,42 @@
+#studio #viewport{display:block;position:relative;padding:0;overflow:hidden;touch-action:none}
+#viewport>canvas{position:absolute;top:50%;left:50%;margin:0;width:1440px;max-width:none;height:900px;transform-origin:0 0}
+#studio .row{gap:5px}
+#studio .row button{padding:10px 11px}
+#title{width:clamp(100px,14vw,210px)}
+#albumIn{margin-bottom:18px}
+#studio .foot{flex-wrap:wrap}
+#studio .zoom{flex-wrap:wrap;justify-content:center}
+#studio .zoom button{padding:8px 7px;font-size:13px}
+#angle{font-variant-numeric:tabular-nums;text-align:center;min-width:36px}
+#mirror[aria-pressed=true]{background:#126d73;color:white}
+#studio .tools:has(#bucket.selected) :is(#pen,#eraser){background:transparent;color:inherit}
+#fillOptions:not([hidden]){display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:13px;background:white;border-radius:10px;padding:6px 8px}
+#fillOptions label{margin:0}
+#fillOptions output{display:inline-block;width:24px}
+#fillOptions input[type=range]{width:76px}
+#studio .tools{scrollbar-width:thin}
+@media(min-width:861px) and (min-height:531px){
+ #studio .tools button{padding:clamp(4px,calc(4vh - 22px),10px) 0}
+ #studio .row{flex-wrap:wrap}
+}
+@media(max-width:860px),(max-height:530px){
+ #studio .row button{padding:7px 5px}
+ #studio .zoom button{font-size:12px;padding:7px 6px}
+ #studio .zoom{margin:auto}
+ #studio .draftStatus{margin-left:auto}
+ #studio #info{flex-basis:auto}
+ #studio #title{width:30%}
+ #studio .tools button{min-width:32px}
+ #studio .foot{justify-content:space-between}
+ #studio .row .symbol{display:none}
+ #studio .zoom{flex-basis:100%}
+ #studio .row #save{margin-left:0}
+ #fillOptions:not([hidden]){font-size:12px;padding:2px}
+}
+@media(max-width:480px){
+ #studio #info{font-size:10px;gap:3px;max-width:65%}
+ #studio .zoom button{padding:7px 5px}
+ #studio .zoom{font-size:11px}
+ #studio .draftStatus{font-size:10px}
+ #studio .row{gap:2px}
+}

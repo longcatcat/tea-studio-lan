@@ -1,0 +1,40 @@
+/* The original sheet stays intact. Frame only the portrait and two expressions. */
+#lobby .hero{
+ background:radial-gradient(ellipse 35% 98% at 72% 50%,#fff 36%,transparent 97%),
+ radial-gradient(circle at 95% 5%,#fce3ea,transparent 27%),
+ linear-gradient(115deg,#d6f7f3,#edf6ff 43%,#cce8ff);
+}
+#lobby .hero:before{content:none}
+#lobby .intro{position:relative;z-index:2}
+.muse{position:absolute;inset:0;overflow:hidden;pointer-events:none;mix-blend-mode:multiply}
+#lobby .muse img{display:block;position:absolute;z-index:1;height:206%;width:auto;max-width:none;top:0;left:72%;transform:translateX(-30%);clip-path:inset(0 54.5% 0 0)}
+.muse:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#547eb640 1.2px,transparent 1.4px);background-size:12px 12px;mask-image:linear-gradient(120deg,#000,transparent 16%,transparent 80%,#000)}
+.muse:after{z-index:2;content:"";position:absolute;left:45%;width:53%;height:72%;top:18%;border:1.5px dashed #74a4cb75;border-radius:50%;transform:rotate(-19deg);mask-image:linear-gradient(90deg,black 10%,transparent 29%,transparent 75%,black 90%)}
+.muse i{position:absolute;z-index:2;font:normal 34px Georgia;color:#55bdb6;left:48%;top:25%}
+.muse i:nth-of-type(2){left:89%;top:39%;color:#eb8ca9;font-size:46px}
+.muse i:nth-of-type(3){left:52%;top:51%;color:#efb547;font-size:24px}
+.muse i:nth-of-type(4){left:92%;top:36%;color:#eca4bc;font-size:20px}
+#lobby .intro small{background:#ffffffb5;border-radius:30px;padding:7px 14px;color:#237782}
+#modal:before,#album h2:before{
+ content:"";display:inline-block;width:64px;height:64px;background:white url('club-mascot.jpeg') 99.45% 9% / auto 470% no-repeat;
+ border-radius:50%;box-shadow:0 0 0 4px #def5f2;margin:5px 16px 5px 4px;vertical-align:middle
+}
+#modal:before{float:left;width:72px;height:72px}
+#modal h2{padding-top:25px;margin-bottom:32px;font-size:22px}
+#modal form{clear:both}
+#album h2:before{background-position:99.45% 81.5%}
+@media(max-width:620px){
+ #lobby .hero{height:calc(65vw + 148px);background:radial-gradient(ellipse 65% 53% at 54% 28%,white 38%,transparent 100%),linear-gradient(140deg,#d9f4ff,#fceaf1 52%,#e0f8f5)}
+ .muse{height:65vw;mask-image:linear-gradient(black 86%,transparent)}
+ #lobby .muse img{left:54%;height:209%}
+ .muse:after{left:3%;width:94%}
+ .muse i{left:12%;top:44%;font-size:22px}
+ .muse i:nth-of-type(2){left:83%;top:31%;font-size:28px}
+ .muse i:nth-of-type(3){left:19%;top:59%}
+ .muse i:nth-of-type(4){left:90%;top:28%}
+ #album h2 em{display:block;margin:12px 0}
+ #modal h2{font-size:18px;padding-top:20px}
+ #modal:before{width:54px;height:54px}
+}
+@media(max-width:620px){#brand span{font-size:12px;line-height:1.2;letter-spacing:0;width:3em;margin-left:3px}nav #brand{margin-right:0}}@media(max-width:360px){nav #account{max-width:76px}nav button{padding-inline:5px}}
+@media(max-width:360px){header nav{width:96%}nav #brand svg{display:none}nav #brand span{margin:0}header nav #account{max-width:82px;padding-inline:4px}}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黑骑舞动漫社 · 茶绘大厅 v1.0.0</title><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="club.css"><link rel="stylesheet" href="spring.css"><link rel="stylesheet" href="mascot.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="layers.css"><link rel="stylesheet" href="project.css"><link rel="stylesheet" href="brush.css"><link rel="stylesheet" href="edit.css"><link rel="stylesheet" href="live.css"><link rel="stylesheet" href="events.css"><header><input type="file" id="projectFile" accept=".hqw" hidden><nav><button id="brand"><svg width="44" height="44" viewBox="0 0 48 48" fill="#fff7df" stroke="#303f46" stroke-width="2.6" stroke-linejoin="round"><path d="M6 21L7 7 19 14Q24 13 29 14L40 7 42 22Q50 43 24 42T6 21Z"/><path fill="#ff9167" d="M10 13Q11 3 26 5L30 1 32 3 30 6Q38 9 36 14Q26 11 10 13Z"/><path d="M16 24v4m16-4v4m-12 2q2 4 4 0 2 4 4 0" stroke-linecap="round"/></svg><span>黑骑舞动漫社</span></button><button id="home" class="active">茶绘大厅</button><button id="gallery">我的画册</button><span class="status">本机体验</span><button id="account">登录 / 注册</button></nav></header>
+<main>
+<section id="lobby">
+<div class="hero"><div class="muse"><img src="club-mascot.jpeg" alt="黑骑舞动漫社设娘，黑色猫耳、双色眼睛和双麻花辫"><i aria-hidden="true">✦</i><i aria-hidden="true">✦</i><i aria-hidden="true">✧</i><i aria-hidden="true">✧</i></div><div class="intro"><small>✦　黑骑舞动漫社 · 绘画空间</small>
+<h1>一起画画吧<span>！</span></h1><p>泡一杯茶，把今天的灵感画下来。</p>
+<button class="primary" id="new">＋　自由试画</button></div></div>
+<div class="club"><div><strong>社团房间</strong><small>同一浏览器 · 多窗口合绘</small></div><button id="join">加入房间</button><button id="create">＋ 创建房间</button></div><div id="roomList"></div><h2>主题画室 <em>选择一个主题开始练习</em></h2><div id="rooms" class="grid"></div>
+</section>
+<section id="album" hidden><h2>我的画册 <em id="guestHint">仅保存在此浏览器中</em></h2><button class="soft" id="albumIn">打开工程 .hqw</button><div id="works" class="grid"></div></section>
+<dialog id="modal"></dialog>
+<section id="profile" hidden><div class="panel">
+<div class="line"><span id="badge"></span><button id="logout">退出登录</button></div>
+<h2>我的社员名片</h2><p id="stats"></p>
+<form id="edit"><label>头像<select name="icon"><option>🐱</option><option>🐰</option><option>🦊</option><option>🐼</option><option>🌸</option><option>🌙</option></select></label>
+<label>昵称（同时作为登录名）<input required name="nick" maxlength="14"></label>
+<label>一句话介绍<input name="bio" maxlength="60" placeholder="喜欢画什么？"></label>
+<p id="result" role="status"></p><div class="line"><button class="primary">保存名片</button><button type="button" id="myArt" class="soft">查看画册 →</button></div></form>
+<p>仅限当前浏览器，关闭或刷新页面后需重新登录。</p></div></section>
+<section id="studio" hidden>
+<div class="row"><button id="back">← 返回</button><input aria-label="作品名称" id="title" maxlength="32"><span id="roomTag"></span><button class="soft" hidden id="roomSave">保存房间画布</button><button id="save" class="primary">保存到画册</button><button id="projectIn" class="soft">打开工程</button><button id="projectOut" class="soft">导出工程</button><button id="download">导出 PNG</button></div>
+<div class="tools"><button id="pen" class="selected">画笔</button><button id="eraser">橡皮</button><input type="color" id="color" value="#314457" aria-label="画笔颜色"><div id="palette"></div><label>粗细 <input type="range" min="1" max="85" value="7" id="size"></label><button id="bucket"><svg class="symbol" viewBox="0 0 24 24"><path d="M4 2L12 10M2 13L11 4 20 13 11 22Z M3 13H19 M21 15Q17 21 21 21Q25 21 21 15Z"/></svg>填充</button><button id="picker">取色</button><button id="pan">移动画布</button><button id="undo">撤销</button><button id="redo">重做</button><button id="clear">清空</button><div class="zoom"><button id="leftTurn" title="逆时针 15°">↶</button><span id="angle">0°</span><button id="rightTurn" title="顺时针 15°">↷</button><button id="mirror" title="水平翻转视图">水平翻转</button><button id="minus" aria-label="缩小">−</button><span id="scale"></span><button id="plus" aria-label="放大">＋</button><button id="fit" title="重置缩放、旋转和翻转">复位</button></div></div><div id="viewport">
+<canvas width="1440" height="900"></canvas></div><p id="info" role="status"></p>
+</section></main><script src="studio-app.js"></script><script src="studio-club.js"></script><script src="view.js"></script><script src="spring.js"></script><script src="studio-guide.js"></script><script src="layers.js"></script><script src="project.js"></script><script src="edit.js"></script><script src="events.js"></script><script src="live.js"></script></html>
+
+
+
+

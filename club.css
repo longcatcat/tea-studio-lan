@@ -1,0 +1,26 @@
+#account,#create{background:#157e74;color:white}#account{border-radius:30px;font-size:14px;max-width:160px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.club,#roomList article,.line,.zoom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.club{padding:17px 22px;background:#fff;border:1px solid #e1e8df;border-radius:20px;margin-top:22px}
+.club div,#roomList article strong{margin-right:auto;font-size:19px}
+.club small,#roomList small{font-size:13px;letter-spacing:0;color:#59706d;margin-left:16px;font-weight:400}
+#join,.soft,.zoom{background:#e5f4ed;color:#146e64}
+#roomList article{padding:10px 20px;border-bottom:1px dashed #bdd2cb}
+#roomList article strong{font-size:16px;overflow-wrap:anywhere}
+dialog,.panel{color:inherit;border:1px solid #dfe9e4;border-radius:24px;background:white;padding:26px;width:min(440px,94%);margin:auto}
+dialog::backdrop{background:#17353866;backdrop-filter:blur(4px)}
+dialog h2,.panel h2{margin:0 0 14px}dialog p,.panel p{font-size:14px;margin:10px 0 17px}
+form label{display:block;font-weight:bold;margin:15px 0;font-size:14px}
+form input,form select,#title{font:inherit;display:block;width:100%;max-width:none;padding:12px;border:1px solid #cdded9;border-radius:12px;margin-top:7px;background:#fcfdfb;cursor:text;color:inherit}
+form select{cursor:pointer}.line{justify-content:space-between}.error{color:#ba4230}.close{float:right;padding:5px 10px}
+.panel{width:min(600px,100%);border-top:9px solid #93d5c9}
+#badge{font-size:44px}#stats{padding:13px;background:#fff4da;border-radius:10px}
+.drawing main{width:96%;padding:16px 0}.drawing nav{height:60px}
+#title{max-width:230px;margin:0;font-weight:bold;padding:9px}
+#studio .tools{font-size:14px;margin:14px 0;border:1px solid #e2ebe6}
+.tools button{padding:9px 11px}input{accent-color:#157e74}
+#viewport{display:flex;overflow:auto;height:calc(100dvh - 268px);min-height:300px;background:radial-gradient(#cadbd5 1px,transparent 1px) 0 0/16px 16px,#e8efeb;border-radius:18px;padding:12px}
+canvas{flex:none;align-self:flex-start;margin:auto;box-shadow:0 4px 17px #22443b22}
+.zoom{border-radius:12px;gap:0;font-size:13px}.zoom button{padding:8px}
+#info{font-size:13px;margin:8px 0}#roomTag{font-size:13px;color:#157e74}
+@media(max-width:800px){nav{flex-wrap:wrap;height:auto;padding:10px 0}#account{margin-left:auto;font-size:12px;max-width:90px}.status{display:none}.club{padding:14px;gap:8px}.club div{width:100%}.club small{margin-left:8px}#roomList article{padding:9px 0}.drawing nav{height:auto}#title{max-width:55%}#viewport{height:50dvh}#studio .tools{margin:8px 0;padding:5px}#palette{order:1}.tools label{margin:0}#studio button{font-size:13px;padding:8px}#studio #palette button{padding:11px}.panel,dialog{padding:18px}}
+@media(max-width:550px){#brand{font-size:0;gap:0}#brand svg{width:34px}.drawing #brand{display:none}#roomTag{width:100%}}

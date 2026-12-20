@@ -1,0 +1,30 @@
+#studio:not([hidden]){grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:'head head head' 'act act act' 'tools area side' 'foot foot foot'}
+#studio.zen:not([hidden]){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:'head' 'area' 'foot'}
+#studio.zen .editActions,#studio.editing .editActions,#studio.editing .row{display:none}
+.editActions,.transformBar:not([hidden]){display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:white;padding:5px 10px;border-radius:13px;font-size:13px}
+.editActions{grid-area:act}
+.editActions button,.transformBar button{background:#edf4fa;padding:7px 12px;border-radius:9px}
+.editActions button:hover,.transformBar button:hover{background:#dbf1ee}
+.transformBar{grid-area:head}
+.transformBar label{display:flex;align-items:center;gap:6px}
+.transformBar output{min-width:44px}
+.transformBar strong{color:#116e70;margin-right:auto}
+#studio .transformBar .primary{background:#127975}
+#studio.editing :is(.paint,.tools){opacity:.55}
+#studio.editing #viewport canvas{cursor:inherit}
+.selectionBorder{pointer-events:none;position:absolute;top:50%;left:50%;transform-origin:0 0;overflow:visible}
+.selectionBorder svg{overflow:visible}
+.selectionBorder path{stroke-width:1.6}
+#customSize{margin-right:10px}
+.sizeDialog:before{display:none}
+.sizeDialog .line label{width:38%}
+#resizeLabel[hidden]{display:none}
+@media(max-width:860px),(max-height:530px){
+ #studio:not([hidden],[class~="zen"]){grid-template-rows:auto auto auto minmax(150px,1fr) auto auto;grid-template-areas:'head' 'act' 'tools' 'area' 'side' 'foot'}
+ #studio .editActions{justify-content:space-evenly;gap:2px;padding:3px}
+ #studio .editActions button{font-size:12px;padding:6px}
+ .transformBar label{font-size:12px;margin:0}
+ .transformBar input{max-width:76px}
+ .transformBar strong{width:100%}
+}
+

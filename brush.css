@@ -1,0 +1,23 @@
+.layerControls .pressureLine,.layerControls .composition,.layerControls .locks{display:flex;align-items:center;gap:6px;margin:7px 0}
+.pressureLine label{margin:0;display:flex;align-items:center;gap:5px}
+.pressureLine input{width:15px;height:15px;margin:0}
+#penRead{margin-left:auto;font-size:12px;color:#137a75}
+.layerControls #minLabel[hidden]{display:none}
+.composition select{flex:1;min-width:0;border:1px solid #d2deea;border-radius:8px;padding:6px;color:#20375a;background:#fafcff;font:inherit}
+.locks button,.composition button{background:#eff4fb}
+.locks button{flex:1}
+.locks [aria-pressed=true]{background:#137e79;color:white}
+#layerHelp{font-size:12px;color:#52688a;overflow-wrap:anywhere}
+.layerRow.clipped{margin-left:9px;border-left:3px solid #55ada6}
+.layerRow.protected button:nth-child(2){color:#126f70}
+#studio .paint .layerControls #minLabel{margin-top:4px}
+#studio .paint .layerControls #minPen{margin:2px 0}
+#studio .paint .layerHead{margin-top:6px;padding-top:6px}
+#studio .paint .layerControls label{margin-top:5px}
+#studio .paint .pressureLine label{margin:0}
+#studio .paint #tone{height:74px}
+#studio .paint .presets button{height:23px}
+#studio .paint .presets i{max-width:21px}
+#studio .paint #palette{margin-bottom:6px}
+@media(min-width:1001px) and (min-height:531px){#studio:not([hidden],.zen){grid-template-columns:76px minmax(0,1fr) 252px}}
+

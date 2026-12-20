@@ -1,0 +1,56 @@
+.festival,.festShelf,.festCoords,.festPreview,.festToast{color:#244364;letter-spacing:0}
+dialog.festival{margin:auto;width:min(500px,95vw);max-height:90dvh;border:0;border-radius:22px;background:#fff;padding:0;overflow:auto;box-shadow:0 22px 80px #17345342}
+dialog.festival::backdrop{background:#15364f70}
+.festival [hidden],.festCustom[hidden],.festPreview[hidden],.festToast[hidden],.festTicker[hidden],.festivalBtn[hidden]{display:none!important}
+.festHero,.festTop,.festRow,.festToast{display:flex;align-items:center;gap:12px}
+.festHero{padding:18px;background:linear-gradient(115deg,#daf5ef,#fff4df);overflow-wrap:anywhere}
+.festHero img,.festToast img{width:74px;height:74px;border-radius:50%;object-fit:cover;object-position:50% 24%;border:3px solid white}
+.festHero strong,.festHero span,.festival small{display:block}
+.festHero strong{font-size:21px;margin:4px 0}
+.festHero span,.festival small,.festCard p,#festNames{font-size:13px;color:#49657c;line-height:1.6;overflow-wrap:anywhere}
+#festClose{margin-left:auto;font-size:20px}
+.festBody,dialog.festGallery{padding:18px 22px}
+.festival h3{font-size:16px;margin:14px 0 8px}
+.festBody>section:first-child h3{margin-top:0}
+.festival input,.festCoords input{min-width:0;width:100%;padding:8px;border:1px solid #c7dddd;border-radius:9px;color:#244364;background:#f7fbfc;font:inherit}
+.festRow{flex-wrap:wrap;margin:8px 0}
+.festRow label{font-size:13px;flex:1;min-width:175px}
+.festival button,.festShelf button,.liveHead .festivalBtn{background:#e4f5f1;color:#0d6c67;padding:8px 12px;border-radius:12px;margin:3px 3px 3px 0;font-size:14px}
+.festival button.primary,#stopFollow{background:#087e80;color:white}
+.festival button:disabled{opacity:.65}
+#festNote{color:#a14244;font-size:14px;margin:6px 0}
+.festShelf{background:linear-gradient(110deg,#e3f7f4,#fff7ec);border-radius:16px;margin:14px 0;padding:10px 18px}
+.festTop{justify-content:space-between}
+.festShelf button{background:white;overflow-wrap:anywhere}
+dialog.festGallery{width:min(900px,95vw)}
+#festCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin:16px 0}
+.festCard{background:#f2f8fb;padding:12px;border-radius:16px;overflow-wrap:anywhere}
+.festCard img{width:100%;border-radius:10px}
+.festCard p{margin:5px 0}
+.festCustom{display:block;font-size:13px;margin-top:9px}
+#zoneFields.customGrid{grid-template-columns:1fr!important}
+.festCoords{display:none}
+.customGrid .festCoords{display:grid;grid-template-columns:repeat(4,auto minmax(0,1fr));align-items:center;gap:4px;margin:4px 0}
+.festCoords input{padding:6px 2px}
+.festPreview{position:relative;aspect-ratio:8/5;background:#f3f7fa;overflow:hidden;margin:10px auto;max-width:270px}
+.festPreview span{border:1px solid #14897d;background:#16ab9a38;text-align:center;overflow:hidden}
+.festPreview.invalid span{border-color:#c33;background:#e3262633}
+.festToast{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:8;pointer-events:none;background:#fffaf0f5;padding:8px 16px;border-radius:18px;font-size:14px;box-shadow:0 4px 22px #17345322;max-width:94%;width:max-content}
+.festToast img{width:44px;height:44px}
+.festFollowing #livePaper,.festFollowing .lvView,.festFollowing .mapBox{pointer-events:none}
+.festTicker{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:500px){.festBody,dialog.festGallery{padding:12px}.festHero img{width:50px;height:50px}.festCoords input{font-size:11px}.liveHead .festivalBtn{font-size:12px;padding:6px}}
+.festFollowing .liveBrush,.festFollowing .ownLayers,.festFollowing .liveOptions,.festFollowing .coActions,.festFollowing .teamFx{pointer-events:none;opacity:.55}
+
+dialog.festival::before{display:none}
+dialog.festGallery::before{display:block;height:66px}
+.festival .festBody input,.customGrid .festCoords input{max-width:none;width:100%;display:block}
+.festRow label{display:grid;gap:4px;margin:0}
+.festBody small{font-weight:400;display:block;margin-top:4px}
+.festHero>div{flex:1}
+.festHero small{font-size:12px;letter-spacing:0}
+#festNote{color:#216b69;position:sticky;bottom:0;background:white}
+#festNote:not(:empty){padding:8px 0;border-top:1px solid #c8e3de}
+.festHero img,.festToast img{background:white url(club-mascot.jpeg) 99.45% 9% / auto 470% no-repeat;object-position:-999px 0}
+.festGallery .festCard{max-width:640px;margin:auto;width:100%}
+@media(max-width:480px){.festHero small{font-size:11px}.festHero{gap:8px;padding:14px}.festHero span{font-size:12px}.festHero strong{font-size:18px}.festRow label{flex-basis:100%}}

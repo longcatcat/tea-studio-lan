@@ -1,0 +1,50 @@
+#studio .paint{padding:12px}
+#studio #tone{height:88px}
+#studio .colorline{margin:6px 0;padding:2px 10px}
+#studio #palette{margin-bottom:10px}
+#studio #size,#studio #hue{margin:8px 0}
+#studio .presets button{height:27px}
+.layerControls{font-size:13px;color:#233d60}
+.layerControls label{display:block;margin:10px 0 4px;font-size:13px}
+.layerControls output{float:right;font-variant-numeric:tabular-nums}
+.layerControls input{display:block;width:100%;max-width:none;margin:4px 0}
+.layerHead,.layerRow,.layerOps,.draftItem{display:flex;align-items:center;gap:3px}
+.layerHead{margin:12px 0 7px;padding-top:10px;border-top:1px solid #dfebf5}
+#count{font-size:11px;color:#637689;margin-left:5px}
+#studio .layerControls button,.layerDialog .layerControls button{padding:7px 4px;font-size:12px;border-radius:7px}
+#studio #addLayer,#addLayer{margin-left:auto;color:white;background:#137e79;padding:6px 10px}
+#stack{max-height:178px;overflow:auto;scrollbar-width:thin}
+.layerRow{padding:3px;border-radius:9px;margin:3px 0;background:#f2f6fa}
+.layerRow.current{box-shadow:inset 0 0 0 1.5px #39a89f;background:#e2f6f3}
+.layerRow button:nth-child(2){flex:1;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:left}
+.layerRow canvas{display:inline-block;vertical-align:middle;margin-right:5px;width:27px;height:17px;pointer-events:none;box-shadow:none;background:repeating-conic-gradient(#edf0f5 0 25%,white 0 50%) 0/8px 8px}
+.layerOps{justify-content:space-between}
+.layerOps button{background:#f3f6fb;flex:1}
+#deleteLayer,#layerAlert{color:#b43957}
+#layerAlert:empty{display:none}
+#studio .moreLayers{display:none}
+#studio .foot{gap:8px}
+#studio .draftStatus{font-size:12px;color:#14766e;margin-left:auto}
+#studio .zoom{margin-left:0}
+.draftList:not(:empty){padding:18px;background:white;border-radius:16px;margin-bottom:20px}
+.draftItem{flex-wrap:wrap;border-top:1px solid #edf0f5;margin-top:10px;padding-top:9px;font-size:14px}
+.draftItem span{margin-right:auto;overflow-wrap:anywhere}
+@media(max-width:860px),(max-height:530px){
+ #studio .paint>.layerControls{display:none}
+ #studio .moreLayers{display:block;background:#daf2ee;color:#136d69}
+ #studio .paint{padding:6px;gap:5px}
+ #studio #palette,#studio .colorline,#studio #size{margin:0}
+ #studio .foot{display:flex;gap:4px;flex-wrap:wrap}
+ #studio .draftStatus{font-size:11px;margin:0}
+ #studio .zoom{margin-left:auto}
+ #info{flex-basis:100%}
+ .layerDialog{max-height:90dvh;overflow:auto}
+ .layerDialog h3{margin:5px 0 14px}
+ .layerDialog .layerControls button{padding:11px 8px}
+}
+
+.layerDialog:before{display:none}
+#studio .layerFlag{font-size:12px}
+#stack{position:relative}
+#studio .layerRow canvas{touch-action:auto}
+
