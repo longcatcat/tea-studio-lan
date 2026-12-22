@@ -210,7 +210,7 @@ const paint=(()=>{
 
  canvas.onpointerdown=e=>{
   if(stroke||e.button!==0)return
-  if(picking){sample(e);return}
+  if(picking){sample(e);fromColor();return}
   if(!writable())return
   if(bucketMode){fillAt(e);return}
   if(active().alphaLock&&erasing){$('layerAlert').textContent='请先解除透明像素锁定';return}
@@ -263,6 +263,24 @@ const paint=(()=>{
   pointer=null;stroke=null;replace({bitmap})
  }
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=finish
+ const cursor=makeArtCursor(viewport,canvas,()=>{
+  if(moving||picking||studio.hidden||studio.classList.contains('editing'))return null
+  if(!stroke&&bucketMode)return {kind:'fill',color:$('color').value}
+  return {kind:(stroke?.erase??erasing)?'erase':'pen',matrix,centered:true,
+   size:stroke?stroke.radius*2:+$('size').value,tip:stroke&&{x:stroke.x,y:stroke.y}}
+ })
+ $('size').addEventListener('input',cursor.refresh)
+ preciseColor($('color'))
+ const resetNavigation=canvasNavigation({
+  root:viewport,area:viewport,board:canvas,cursor,
+  ready:()=>!studio.hidden&&!studio.classList.contains('editing')&&!drag,
+  ignore:()=>false,pan:()=>moving,penOnly:()=>false,strokeId:()=>pointer,tapOnly:()=>picking||bucketMode,
+  cancelStroke:()=>{
+   cancelAnimationFrame(frame);frame=0;stroke=null;pointer=null;draw()
+  },
+  read:deskView,apply:applyDeskView
+ })
+ new MutationObserver(()=>{if(studio.hidden)resetNavigation()}).observe(studio,{attributes:true,attributeFilter:['hidden']})
 
  const controls=el('div','layerControls',`
  <label>笔刷不透明度 <output id="flowVal"></output><input type="range" min="1" max="100" value="100" id="flow"></label>

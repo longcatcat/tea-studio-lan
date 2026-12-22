@@ -5,7 +5,7 @@ window.teaLAN=(()=>{
  const scanned=!local&&/^#tea=([0-9A-F]{12})$/i.exec(location.hash)
  if(scanned)history.replaceState(null,'',location.pathname)
  const key='hqw.lan.ticket'
- let current,channel,info,waiting=false
+ let current,channel,info,roomUI,game,waiting=false
  const credential=()=>sessionStorage.getItem(key)
  async function request(route,d={}){
   const res=await fetch('/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),signal:AbortSignal.timeout(8000)})
@@ -38,13 +38,14 @@ window.teaLAN=(()=>{
     if(['finish','commit'].includes(m.kind)){waiting=true;status('正在同步…')}
    },
    close(){stopped=true;clearTimeout(delay)},
+   get closed(){return stopped},
    get busy(){return !!pending?.batch.length||batch.length>0}
   }
   async function run(){
    if(stopped)return
    let ms=65
    try{
-    if(!pending){pending={ticket,session,seq:++seq,ack,batch:batch.splice(0,400)}}
+    if(!pending){pending={ticket,session,seq:++seq,ack,batch:batch.splice(0,400),game:game.cursor()}}
     const r=await request('poll',pending)
     if(stopped)return
     if(r.reset)throw '需要重新入房同步，请先导出 PNG'
@@ -55,12 +56,15 @@ window.teaLAN=(()=>{
      bc.onmessage({data})
     }
     if(stopped)return
+    roomUI.sync(r.gallery)
+    game.sync(r.game)
     ack=r.ack;pending=null;tries=0
     if(batch.length)ms=8
     waiting=batch.some(m=>m.kind==='finish'||m.kind==='commit')
     status(waiting?'正在同步…':'局域网 · 已连接')
    }catch(e){
     if(stopped)return
+    game.offline()
     if(typeof e==='string'){status(e+' · 请导出后退出重进',true);bc.close();return}
     status(tries<5?'网络中断 · 自动重试中':'无法连接 · 请保存 PNG 并检查房主地址',true)
     ms=Math.min(2500,300*++tries)
@@ -99,15 +103,21 @@ window.teaLAN=(()=>{
  .inLive .lanStart{display:none}
  `)
  document.head.append(styles)
- const start=el('section','lanStart',`<div class="banner"></div><h1>黑骑舞 · 局域网茶会</h1>
- <small>v1.0.0 · ${local?'房主入口 · 默认仅本机可见':'加入画室 · 请向房主获取邀请码'}</small>
+ const start=el('section','lanStart',`<div class="banner"><span>黑骑舞动漫社 · B75 绘画分部</span></div>
+ <h1>${local?'开启局域网茶会':'来画室坐坐吧'}</h1>
+ <small>${local?'房主先入房，再从「画室」邀请同一网络的朋友。':'可以先看大家画，聊一聊，想动笔时再加入。'}</small>
  <form><label>临时昵称<input name="nick" maxlength="14" required placeholder="今天怎么称呼你？"></label>
  <label ${local?'hidden':''}>临时邀请码<input name="code" autocomplete="off" maxlength="16"></label>
- <label ${local?'hidden':''}><input name="watch" type="checkbox"> 只旁观</label>
+ <fieldset class="lanChoices" ${local?'hidden':''}><legend>今天想怎么参与？</legend>
+ <label><input type="radio" name="mode" value="draw" checked><span><b>一起画</b><small>用自己的图层创作</small></span></label>
+ <label><input type="radio" name="mode" value="watch"><span><b>先旁观</b><small>看画、聊天、逛画廊</small></span></label></fieldset>
  <button id="lanEnter">${local?'进入房主画室':'加入合绘'}</button><p role="alert"></p></form>
- <p>仅供可信局域网短时试画，使用明文 HTTP。不要填写密码或个人资料。关闭房主程序后临时房间失效，请先导出作品。</p>`)
+ <p class="lanNote">仅限可信局域网，使用明文 HTTP，请勿填写密码或个人资料。房主关闭程序后，画室和画廊会清空，请提前保存。</p><small class="lanVersion">局域网茶会 · v2.0.0</small>`)
  document.body.append(start)
  const form=start.querySelector('form')
+ form.addEventListener('change',()=>{
+  if(!local)$('lanEnter').textContent=form.elements.mode.value==='watch'?'旁观入房':'加入合绘'
+ })
  function fillCode(value){
   if(!value||document.body.classList.contains('inLive'))return
   $('scanNote')?.remove()
@@ -186,10 +196,25 @@ window.teaLAN=(()=>{
  $('lanClose').onclick=()=>share.close()
  share.onclose=()=>{sequence++;clearTimeout(refreshTimer);clearCode();info=null}
  b.onclick=()=>control(true)
+ function createUI(options){
+  roomUI=lanRoomUI({...options,local,api:data=>{
+   if(!current||!channel||channel.closed)throw Error('连接已断开，请重新入房')
+   return request('gallery',{...data,ticket:current.ticket,session:current.session})
+  }})
+  game=guessUI({...options,local,story:(stage,chain)=>{
+   if(!current||!channel||channel.closed)throw Error('连接已断开，请重新入房')
+   return request('game-story',{ticket:current.ticket,session:current.session,stage,chain})
+  },send:action=>{
+   if(!current||!channel||channel.closed)return false
+   channel.postMessage({...action,kind:'game'});return true
+  }})
+  const leave=roomUI.leave
+  roomUI.leave=()=>{game.leave();leave()}
+  return roomUI
+ }
  function setup(){
   $('liveNumber').after(badge)
-  const help=el('small','','关闭程序前请导出整房工程。房主断开超过 60 秒将关闭局域网入口。')
-  if(local)start.append(help)
+  if(local)$('lanHealth').after(el('p','','房主断开超过 60 秒会关闭共享。重新开放时，新来宾也能看到这间画室里尚未撤下的作品。'))
   if(local){
    const b=el('button','soft','邀请设备');b.id='lanShare'
    badge.after(b);b.onclick=()=>{b.blur();$('lanSwitch').disabled=true;health.textContent='正在检查共享状态…';share.showModal();control()}
@@ -198,7 +223,7 @@ window.teaLAN=(()=>{
   if(local)$('exitLive').addEventListener('click',()=>{
    if(!document.body.classList.contains('inLive'))request('toggle',{ip:''}).catch(()=>{})
   })
-  $('liveSave').parentElement.lastElementChild.textContent='局域网 v1.0.0 · 1440 × 900'
+  $('liveSave').parentElement.lastElementChild.textContent='局域网 v2.0.0 · 结束前请保存作品'
   $('snapshotNow')?.closest('details')?.setAttribute('hidden','')
   form.onsubmit=async e=>{
    e.preventDefault()
@@ -206,10 +231,11 @@ window.teaLAN=(()=>{
    err.textContent='正在连接…';btn.disabled=true
    try{
     const nick=form.elements.nick.value.trim()
-    current=await request('join',{nick,ticket:credential(),watch:form.elements.watch.checked,code:form.elements.code.value.trim().toUpperCase()})
+    current=await request('join',{nick,ticket:credential(),watch:form.elements.mode.value==='watch',code:form.elements.code.value.trim().toUpperCase()})
     cache(current);me=current.id;sessionStorage.setItem(key,current.ticket)
     sessionStorage.setItem('lanNick',current.labels[me]);form.elements.nick.readOnly=true
     waiting=false;await collab.enter(current.room,current.watch);err.textContent=''
+    if(document.body.classList.contains('inLive'))roomUI.sync(current.gallery)
    }catch(e){
     err.textContent=typeof e==='string'?e:'无法连接，请检查房主程序和网络'
     if(!local&&typeof e==='string'&&e.includes('邀请码')){sessionStorage.removeItem(key);form.elements.nick.readOnly=false}
@@ -217,6 +243,6 @@ window.teaLAN=(()=>{
   }
  }
  window.addEventListener('beforeunload',e=>{if(waiting){e.preventDefault();e.returnValue=true}})
- return {setup,channelFor,rows:()=>current.rows,waiting:()=>waiting,
+ return {setup,createUI,channelFor,rows:()=>current.rows,waiting:()=>waiting,
   sync:()=>{if(channel)status('正在请求同步…')}}
 })()

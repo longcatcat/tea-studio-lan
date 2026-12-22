@@ -1,5 +1,5 @@
 // 本机活动。房间设置沿用现有权限，作品快照与投票独立保存。
-function clubEvents({root,board,paper,surface,ordered,nick,say,post,changeRoom,room,busy,setView,snapshot}){
+function clubEvents({root,exportBoard,paper,surface,ordered,nick,say,post,changeRoom,room,busy,setView,snapshot}){
  const host=()=>room()?.owner===me
  const launch=el('button','festivalBtn','✦ 社团活动')
  launch.id='festival';$('livePNG').before(launch)
@@ -187,9 +187,9 @@ function clubEvents({root,board,paper,surface,ordered,nick,say,post,changeRoom,r
   box.oninput=$('festCustom').onchange=draw;draw()
  }
  // 从合成画布取快照，避开光标、参考图和分区标识。
- function capture(){
+ function capture(image=exportBoard()){
   const artists=snapshot(),r=room()
-  return {id:window.teaLAN?r.live:crypto.randomUUID(),name:r.festival?.name||r.name,room:r.name,artists,owner:me,time:Date.now(),image:board.toDataURL(),votes:[]}
+  return {id:window.teaLAN?r.live:crypto.randomUUID(),name:r.festival?.name||r.name,room:r.name,artists,owner:me,time:Date.now(),image:image.toDataURL(),votes:[]}
  }
  function poster(work,img){
   const c=document.createElement('canvas'),g=c.getContext('2d')
@@ -214,7 +214,7 @@ function clubEvents({root,board,paper,surface,ordered,nick,say,post,changeRoom,r
   g.font='32px'+font;g.fillStyle='#213e56';lines.forEach((l,i)=>g.fillText(l,60,1270+52*i,1440))
   const link=document.createElement('a');link.href=c.toDataURL();link.download='黑骑舞合绘-'+work.time+'.png';link.click()
  }
- $('festPoster').onclick=()=>{try{poster(capture(),board);note('已生成署名海报')}catch(e){note(e.message)}}
+ $('festPoster').onclick=()=>{try{const image=exportBoard();poster(capture(image),image);note('已生成署名海报')}catch(e){note(e.message)}}
  let database
  function open(){
   return database??=new Promise((ok,no)=>{
@@ -289,5 +289,5 @@ function clubEvents({root,board,paper,surface,ordered,nick,say,post,changeRoom,r
  $('showFest').onclick=()=>{gallery.showModal();showWorks()}
  $('closeFest').onclick=()=>gallery.close()
  function leave(){hub.close();previousView=null;reset();owner=null;view=null;toast.hidden=true;clearTimeout(timer);schedule()}
- return {zones,valid,rectangles,position,refresh,receive,offline,leave,view:changed,focus:()=>following?last:null,following:()=>following}
+ return {capture,zones,valid,rectangles,position,refresh,receive,offline,leave,view:changed,focus:()=>following?last:null,following:()=>following}
 }

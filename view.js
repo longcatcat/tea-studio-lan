@@ -8,9 +8,8 @@ function center(){
 }
 function resizeCanvas(){
  if($('studio').hidden)return
- const a=angle*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a))
  const w=canvas.width,h=canvas.height
- const scale=zoom*Math.min((viewport.clientWidth-26)/(w*c+h*s),(viewport.clientHeight-26)/(w*s+h*c))
+ const scale=zoom*Math.max(.01,Math.min((viewport.clientWidth-26)/w,(viewport.clientHeight-26)/h))
  // Keep the centre of the view over the paper even at extreme pan offsets.
  const basis=new DOMMatrix().scale(mirror*scale,scale).rotate(angle)
  const local=basis.inverse().transformPoint({x:offsetX,y:offsetY})
@@ -20,7 +19,7 @@ function resizeCanvas(){
  matrix=new DOMMatrix().translate(offsetX,offsetY).multiply(basis).translate(-w/2,-h/2)
  canvas.style.transform=matrix.toString()
  $('scale').textContent=Math.round(zoom*100)+'%'
- $('angle').textContent=angle+'°'
+ $('angle').textContent=Math.round(angle)+'°'
  $('mirror').setAttribute('aria-pressed',mirror<0)
 }
 function point(e){
@@ -44,11 +43,15 @@ function resetDesk(){
  currentRoom='';$('roomTag').textContent='单机 · 1440 × 900';$('roomSave').hidden=true
  resetView()
 }
-function rotateView(delta){
- if(pointer!==null)return
- angle=(angle+mirror*delta+540)%360-180
- offsetX=offsetY=0;resizeCanvas()
+function deskView(){return {angle,zoom,mirror,x:offsetX,y:offsetY}}
+function applyDeskView(v){
+ angle=v.angle;zoom=v.zoom;offsetX=v.x;offsetY=v.y;resizeCanvas()
 }
+function rotateView(delta){
+ if(pointer!==null||drag)return
+ applyDeskView(turnPaper(deskView(),delta))
+}
+$('angle').title='双指旋转，或按住 R 左右移动鼠标'
 $('leftTurn').onclick=()=>rotateView(-15)
 $('rightTurn').onclick=()=>rotateView(15)
 $('mirror').onclick=()=>{
@@ -67,7 +70,7 @@ viewport.addEventListener('wheel',e=>{
 new ResizeObserver(resizeCanvas).observe(viewport)
 function stopPan(){
  moving=false;drag=null;$('pan').classList.remove('selected')
- canvas.style.cursor='crosshair'
+ canvas.style.cursor=''
 }
 function stopPicker(){
  stopPan();picking=bucketMode=false

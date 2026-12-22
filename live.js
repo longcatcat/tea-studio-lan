@@ -1,7 +1,8 @@
 // Local-only rooms. A room generation isolates reused six-digit codes.
-// The durable record for each layer has exactly one writer, guarded by a Web Lock.
+// Each member writes only their own layers, including approved eraser requests.
 const collab=(()=>{
  const lan=window.teaLAN
+ let community
  const root=el('section','liveRoom',`
  <div class="liveHead"><button id="exitLive">← 大厅</button><strong id="liveName"></strong><span id="liveNumber"></span><button id="livePause" hidden>暂停社员绘画</button><span id="liveRole"></span><button id="lvWatch" class="soft">切换旁观</button><button id="secondTab" class="soft">另开窗口</button><button id="livePNG">导出 PNG</button><button class="primary" id="liveCopy">复制到工作台</button></div>
  <div class="liveWork">
@@ -28,8 +29,8 @@ const collab=(()=>{
  let zoom=1,angle=0,ox=0,oy=0,mat=new DOMMatrix(),pan=false,drag=null
  function adapt(){
   if(!state||!surface.clientWidth)return
-  const c=Math.abs(Math.cos(angle*Math.PI/180)),s=Math.abs(Math.sin(angle*Math.PI/180))
-  const k=Math.max(.01,Math.min((surface.clientWidth-24)/(W*c+H*s),(surface.clientHeight-24)/(W*s+H*c)))*zoom
+  // Keep the same on-screen brush size when rotating.
+  const k=Math.max(.01,Math.min((surface.clientWidth-24)/W,(surface.clientHeight-24)/H))*zoom
   const base=new DOMMatrix().rotate(angle).scale(k)
   const focus=events.focus()
   if(focus){const center=base.transformPoint(focus);ox=center.x;oy=center.y}
@@ -39,7 +40,7 @@ const collab=(()=>{
   mat=new DOMMatrix().translate(surface.clientWidth/2+ox,surface.clientHeight/2+oy).multiply(base).translate(-W/2,-H/2)
   events.view({zoom,angle,x:q.x,y:q.y})
   paper.style.transform=mat.toString();mapDraw();showMode()
-  $('lvZoom').value=Math.round(zoom*100)+'%';$('lvAngle').value=angle+'°'
+  $('lvZoom').value=Math.round(zoom*100)+'%';$('lvAngle').value=Math.round(angle)+'°'
   for(const p of state.people.values())if(p.pos)place(p,p.pos)
  }
  surface.append($('pointers'))
@@ -57,7 +58,9 @@ const collab=(()=>{
   oy=oy*a+(e?e.clientY-r.y-r.height/2:0)*(1-a)
   zoom=next;adapt()
  }
- function turn(d){if(!state.stroke&&!drag){angle=(angle+540+d)%360-180;ox=oy=0;adapt()}}
+ function viewNow(){return {angle,zoom,x:ox,y:oy}}
+ function applyView(v){zoom=v.zoom;angle=v.angle;ox=v.x;oy=v.y;adapt()}
+ function turn(d){if(!state.stroke&&!drag)applyView(turnPaper(viewNow(),d))}
  function switchPan(on){
   if(state?.stroke)return
   pan=on;drag=null;showMode()
@@ -74,6 +77,7 @@ const collab=(()=>{
    if(events.following()||sel||e.target===mini||!state||state.stroke||(!pan&&!drag&&!(e.button===1&&type==='pointerdown')))return
    e.stopImmediatePropagation()
    if(type==='pointerdown'&&!drag){
+    artCursor.clear()
     e.preventDefault();surface.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX-ox,y:e.clientY-oy};post('hide')
    }else if(drag?.id===e.pointerId){
     if(type==='pointermove'){ox=e.clientX-drag.x;oy=e.clientY-drag.y;adapt()}
@@ -107,12 +111,15 @@ const collab=(()=>{
   },true)
   await archive(db=>db.delete(range(room.live)),true)
  }
- function ink(color){$('liveColor').value=color;setTool(false)}
+ function ink(color){$('liveColor').value=color;if(special!=='fill')setTool(false)}
  function setTool(e){
+  if(state?.stroke)return
+  sharing?.stop()
   selectExtra('');switchPan(false);erase=e;showMode();$('livePen').classList.toggle('selected',!e);$('liveErase').classList.toggle('selected',e)
  }
  $('livePen').onclick=()=>{$('proShape').value='';setTool(false)};$('liveErase').onclick=()=>setTool(true)
- $('liveColor').oninput=()=>setTool(false)
+ $('liveColor').oninput=()=>{if(special!=='fill')setTool(false)}
+ preciseColor($('liveColor'))
  $('liveSize').oninput=()=>$('livePx').value=$('liveSize').value+' px'
  for(const color of ['#293451','#ee6881','#f4a33b','#26ad92','#4283ee','#915edf']){
   const b=el('button','','');b.style.background=color;b.title=color;b.onclick=()=>ink(color)
@@ -128,6 +135,7 @@ const collab=(()=>{
   const log=$('messages');log.append(box)
   if(log.childElementCount>150)log.firstChild.remove()
   log.scrollTop=log.scrollHeight
+  if(user&&user!==me)community?.incoming()
  }
  const nick=id=>read(profiles+id)?.nick||state?.room.labels?.[id]||'社员'
  const make=()=>Object.assign(document.createElement('canvas'),{width:W,height:H})
@@ -136,7 +144,9 @@ const collab=(()=>{
   if(!s.people.has(id)){
    const marker=el('div','peerCursor','');marker.textContent=nick(id);marker.hidden=true
    marker.style.setProperty('--peer',tint(id));$('pointers').append(marker)
-   s.people.set(id,{id,marker,layers:[fresh('图层 1')],index:0,rev:0,time:0,watch:false})
+   const first=fresh('图层 1')
+   if(lan)first.layerId=firstLanLayer
+   s.people.set(id,{id,marker,layers:[first],index:0,rev:0,time:0,watch:false})
   }
   return s.people.get(id)
  }
@@ -208,11 +218,13 @@ const collab=(()=>{
  let special=''
  function selectExtra(name){
   if(state?.stroke)return
+  if(name)sharing?.stop()
   special=name
   $('teamFill').classList.toggle('selected',name==='fill')
   $('teamPick').classList.toggle('selected',name==='pick')
   if(name){switchPan(false);$('livePen').classList.remove('selected');$('liveErase').classList.remove('selected')}
-  board.style.cursor=name==='pick'?'copy':name==='fill'?'cell':''
+  board.style.cursor=name==='pick'?'copy':''
+  showMode()
  }
  $('teamFill').onclick=()=>selectExtra('fill')
  $('teamPick').onclick=()=>selectExtra('pick')
@@ -425,10 +437,11 @@ const collab=(()=>{
   coverage.delete(layer.bitmap)
   const op={raster:runs(layer.bitmap),clip:zone(me)}
   layer.lines=[op]
+  // A private view filter must never change the shared merge decision.
   const stack=ordered().flatMap(u=>u.layers),idx=stack.indexOf(a)
   stack.splice(idx-1,2,layer)
   const test=make();compositeRoom(g(test),stack)
-  const before=out.getImageData(0,0,W,H).data,after=g(test).getImageData(0,0,W,H).data
+  const before=g(exportBoard()).getImageData(0,0,W,H).data,after=g(test).getImageData(0,0,W,H).data
   if(before.some((v,k)=>Math.abs(v-after[k])>1))return hint('合并会改变颜色，请调整图层后再试')
   layer.splitBack={b,a}
   p.layers.splice(i-1,2,layer);p.index--;persist()
@@ -564,7 +577,7 @@ const collab=(()=>{
    strokePath(g(tile.ink),line,start,false)
    c.globalAlpha=1;c.globalCompositeOperation='source-over'
    c.clearRect(a,b,tileSize,tileSize);c.drawImage(tile.base,a,b)
-   c.globalAlpha=line.alpha/100;c.globalCompositeOperation=line.lock?'source-atop':'source-over'
+   c.globalAlpha=line.alpha/100;c.globalCompositeOperation=line.lock?'source-atop':line.erase?'destination-out':'source-over'
    c.drawImage(tile.ink,a,b)
   }
   c.restore()
@@ -629,7 +642,8 @@ const collab=(()=>{
  function fresh(name){
   const bitmap=make()
   coverage.set(bitmap,[W,H,0,0])
-  return {name,alphaLock:false,bitmap,opacity:100,clip:false,blend:'source-over',visible:true,lines:[],redo:[]}
+  return {name,alphaLock:false,bitmap,opacity:100,clip:false,blend:'source-over',visible:true,lines:[],redo:[],
+   ...(lan?{layerId:newLayerKey(),permit:null}:{})}
  }
  const layer=p=>p.layers[p.index]
  const mine=()=>layer(member(me))
@@ -852,7 +866,7 @@ const collab=(()=>{
   const users=new Set([...roster(),...(r.viewers||[])])
   return {format:'hqw-room-1',name:r.name,width:W,height:H,owner:me,rects:r.rects,zones:r.zones||[],blocked:r.blocked||[],viewers:r.viewers||[],admit:r.admit||[],locked:!!r.locked,paused:!!r.paused,
    people:[...users].map(user=>{
-    const {layers,index}=record(member(user));return {user,nick:nick(user),index,layers}
+    const {layers,index}=record(member(user),false);return {user,nick:nick(user),index,layers}
    })}
  }
  async function forkRoom(d,uid){
@@ -957,7 +971,7 @@ const collab=(()=>{
   if(state!==s||s.room.owner!==me||read(roomsKey+s.room.id)?.owner!==me)return
   for(const row of saved)if(row.user!==me)restore(row)
   members();render()
-  if(s.stroke||ordered().some(p=>p.temp))return alert('还有人正在画，请抬笔后再保存。')
+  if(s.stroke||sharing?.waiting()||ordered().some(p=>p.temp))return alert('请等大家抬笔并完成同步后再保存。')
   const r=s.room,doc=teamDoc()
   try{
    validate(doc)
@@ -1002,6 +1016,7 @@ const collab=(()=>{
  }
  function cancel(p){
   if(p.id===me&&state.stroke){
+   if(sharing?.cancelStroke())return
    if(state.stroke.line.pro)endPro()
    const id=state.stroke.id;state.stroke=null
    if(board.hasPointerCapture(id))board.releasePointerCapture(id)
@@ -1038,10 +1053,12 @@ const collab=(()=>{
   const host=state.room.owner===me
   $('livePause').hidden=!host
   $('livePause').textContent=state.room.paused?'恢复社员绘画':'暂停社员绘画'
-  $('lvWatch').hidden=host||!!state.room.paused||!!state.room.viewers?.includes(me)
+  $('lvWatch').hidden=host||!!state.room.paused||!!state.room.viewers?.includes(me)||!!(lan&&state.room.zones?.length&&!zone(me))
   $('lvWatch').textContent=member(me).watch?'退出旁观':'切换旁观'
   $('liveRole').textContent=state.room.zones?.length&&!zone(me)?(host?'房主 · 未分区':'旁观 · 未分区'):host?'房主':allowed(me)?'绘画社员':state.room.paused?'只读 · 全员暂停':'只读观众'
   root.classList.toggle('viewOnly',!allowed(me))
+  artCursor.refresh()
+  community?.role(member(me).watch,!$('lvWatch').hidden)
   let count=0
   for(const p of ordered().reverse()){
    const online=!!p.time||p.id===me
@@ -1054,9 +1071,10 @@ const collab=(()=>{
     const b=el('button','soft',state.room.viewers?.includes(p.id)?'解除只读':'设为只读')
     b.dataset.user=p.id;b.onclick=()=>policy(p.id);item.append(b)
    }
-   list.append(item)
+   list.append(sharing?sharing.card(p,item):item)
   }
   $('online').textContent=count+' 人在线'
+  sharing?.refresh()
   refreshLayers()
  }
  function refreshLayers(){
@@ -1068,7 +1086,7 @@ const collab=(()=>{
    entry.firstChild.textContent=l.visible?'显示':'隐藏'
    entry.firstChild.disabled=split
    entry.firstChild.onclick=()=>{if(writable()&&!state.room.zones?.length){l.visible=!l.visible;persist()}}
-   entry.lastChild.textContent=(l.clip?'↳ ':'')+l.name+' · '+l.opacity+'%'
+   entry.lastChild.textContent=(l.clip?'↳ ':'')+l.name+' · '+l.opacity+'%'+(l.permit?' · 允许擦除':'')
    entry.lastChild.onclick=()=>{if(writable()){p.index=i;refreshLayers();updateHistory()}}
    list.append(entry)
   }
@@ -1077,6 +1095,7 @@ const collab=(()=>{
   $('lvUp').disabled=split||p.index===p.layers.length-1
   $('lvDown').disabled=split||!p.index
   own.inert=!allowed(me);updateStyle();coUI()
+  sharing?.access()
   $('lvRename').disabled=own.inert
   if(own.inert)for(const button of own.querySelectorAll('button'))button.disabled=true
   for(const b of root.querySelectorAll('.liveBrush button:not(.teaHome),.liveBrush input,.teaExtras button,.teaExtras input,#lvPressure,#lvSmooth'))b.disabled=!allowed(me)
@@ -1107,8 +1126,17 @@ const collab=(()=>{
   p.layers.splice(i+d,0,p.layers.splice(i,1)[0]);p.index+=d;p.layers[0].clip=false;persist()
  }
  $('lvUp').onclick=()=>moveLayer(1);$('lvDown').onclick=()=>moveLayer(-1)
+ function displayLayers(){
+  return ordered().flatMap(p=>sharing?sharing.view(p):p.layers)
+ }
+ function exportBoard(){
+  if(!sharing)return board
+  const image=make()
+  compositeRoom(g(image),ordered().flatMap(p=>p.layers))
+  return image
+ }
  function render(bounds){
-  const layers=ordered().flatMap(p=>p.layers)
+  const layers=displayLayers()
   if(bounds&&!sel&&!layers.some(l=>l.clip)){
    const [x,y,u,v]=bounds,w=u-x,h=v-y
    out.save();out.fillStyle='#fff';out.fillRect(x,y,w,h)
@@ -1121,7 +1149,7 @@ const collab=(()=>{
   mapDraw();updateHistory()
  }
  function updateHistory(){
-  const a=mine(),block=!allowed(me)||!!state.stroke||!!sel
+  const a=mine(),block=!allowed(me)||!!state.stroke||!!sel||!!sharing?.active()
   $('liveClear').disabled=a.alphaLock||!!state.room.zones?.length||!a.lines.length||block
   $('liveUndo').disabled=block||!editable(a.lines.at(-1))||!!a.lines.at(-1)?.raster&&!splitAllowed(member(me))
   $('liveRedo').disabled=block||!editable(a.redo.at(-1))&&!canRejoin(member(me))
@@ -1218,14 +1246,19 @@ const collab=(()=>{
    const next=ready|| (reuse?old:fresh(l.name))
    const start=ready?l.lines.length:reuse?old.lines.length:0
    Object.assign(next,settings(l),{name:l.name,visible:l.visible,lines:l.lines})
+   if(lan){
+    next.layerId=l.layerId||(i?newLayerKey():firstLanLayer)
+    next.permit=l.permit??null
+   }
    for(let j=start;j<l.lines.length;j++)trace(next,l.lines[j])
    return next
   })
   p.index=data.index||0;p.rev=data.rev;p.temp=null
  }
- function record(p){
+ function record(p,includeSharing=!!lan){
   return {room:state.room.live,user:p.id,rev:p.rev,index:p.index,
-   layers:p.layers.map(l=>({name:l.name,...settings(l),visible:l.visible,lines:l.lines.slice()}))}
+   layers:p.layers.map(l=>({name:l.name,...settings(l),visible:l.visible,lines:l.lines.slice(),
+    ...(includeSharing?{layerId:l.layerId,permit:l.permit}:{})}))}
  }
  function restore(data){
   const p=member(data.user)
@@ -1239,11 +1272,15 @@ const collab=(()=>{
    s.retry=true;reconnect.textContent='通信中断 · 重试'
   }
  }
- function persist(append=false,dirty){
+ function persist(append=false,dirty,assisted){
   const s=state,p=member(me)
   p.rev++
   const data=lan?.e2&&append?null:record(p)
-  if(append)post('finish',{rev:p.rev,index:p.index,line:mine().lines.at(-1)})
+  if(append){
+   const index=assisted?.index??p.index
+   post('finish',{rev:p.rev,index,line:p.layers[index].lines.at(-1),
+    ...(assisted?{eraseId:assisted.eraseId,activeIndex:p.index}:{})})
+  }
   else{post('commit',{record:data});members()}
   if(lan?.e2){
    const op=mine().lines.at(-1)
@@ -1260,7 +1297,7 @@ const collab=(()=>{
  }
  function sendState(kind){
   if(lan?.e2){if(kind==='hello')post(kind);return}
-  post(kind,{record:record(member(me)),live:state.stroke?.line.pro?undefined:state.stroke?.line})}
+  post(kind,{record:record(member(me)),live:state.stroke?.peer||state.stroke?.line.pro?undefined:state.stroke?.line})}
  function leavePeer(p){
   events.offline(p.id)
   p.time=0;p.marker.hidden=true;p.watch=false
@@ -1268,7 +1305,9 @@ const collab=(()=>{
   members()
  }
  function receive({data:m}){
-  if(!state||m.user===me||!read(profiles+m.user))return
+  if(!state)return
+  if(sharing?.receive(m))return
+  if(m.user===me||!read(profiles+m.user))return
   if(m.kind==='policy'){applyPolicy(read(roomsKey+state.room.id));return}
   if(denied(state.room,m.user))return
   const p=member(m.user)
@@ -1292,10 +1331,12 @@ const collab=(()=>{
   }
   if(m.kind==='finish'&&m.rev>p.rev){
    if(m.rev!==p.rev+1||!p.layers[m.index]){post('ask',{target:p.id});return}
-   p.rev=m.rev;p.index=m.index;layer(p).lines.push(m.line)
-   if(!p.temp&&(m.line.pro||m.line.stamp)){render(trace(layer(p),m.line))}
-   else if(!p.temp||p.temp.pts.length!==m.line.pts?.length){redraw(layer(p));render()}
-   wet.delete(layer(p));p.temp=null
+   const l=p.layers[m.index]
+   p.rev=m.rev;p.index=m.eraseId&&p.layers[m.activeIndex]?m.activeIndex:m.index;l.lines.push(m.line)
+   if(!p.temp&&(m.eraseId||m.line.pro||m.line.stamp)){render(trace(l,m.line))}
+   else if(!p.temp||p.temp.pts.length!==m.line.pts?.length){redraw(l);render()}
+   wet.delete(l);p.temp=null
+   sharing?.committed(m)
   }
   if(m.kind==='chat')say(m.text,m.user)
   if(m.kind==='hide')p.marker.hidden=true
@@ -1328,11 +1369,13 @@ const collab=(()=>{
    const [x,y]=xy(e),rgb=out.getImageData(Math.min(W-1,x|0),Math.min(H-1,y|0),1,1).data
    ink('#'+[...rgb.slice(0,3)].map(v=>v.toString(16).padStart(2,'0')).join(''));return
   }
-  if(!mine().visible){$('liveSave').textContent='请先显示自己的当前层';return}
+  const peer=!!sharing?.active()
+  if(peer&&!sharing.ready()){setTool(false);tip('对方的图层已不可擦除');return}
+  if(!peer&&!mine().visible){$('liveSave').textContent='请先显示自己的当前层';return}
   const clip=zone(me),[x,y]=xy(e)
   if(clip&&(x<clip[0]||x>=clip[0]+clip[2]||y<clip[1]||y>=clip[1]+clip[3])){$('liveSave').textContent='请在分配给自己的区域内落笔';return}
-  if(mine().alphaLock&&(tail||erase&&special!=='fill'))return hint('请先解锁透明像素再擦除')
-  const pos=xy(e),line={clip,lock:mine().alphaLock,brush:tail||erase?'round':$('coBrush').value,alpha:+$('penAlpha').value,pts:pos.slice(),size:+$('liveSize').value,color:$('liveColor').value,erase:tail||erase}
+  if(!peer&&mine().alphaLock&&(tail||erase&&special!=='fill'))return hint('请先解锁透明像素再擦除')
+  const pos=xy(e),line={clip,lock:!peer&&mine().alphaLock,brush:tail||erase?'round':$('coBrush').value,alpha:+$('penAlpha').value,pts:pos.slice(),size:+$('liveSize').value,color:$('liveColor').value,erase:tail||erase}
   if(!tail&&special==='fill'){
    line.fill=true;line.erase=false;line.tolerance=+$('proTolerance').value;line.radius=+$('proGap').value
    if(trace(mine(),line)===false)return tip('填充区域太窄，请调小闭合半径')
@@ -1341,7 +1384,8 @@ const collab=(()=>{
   board.setPointerCapture(e.pointerId)
   if(e.pointerType==='pen'&&$('lvPressure').checked)line.widths=[pressure(e,line.size)]
   else $('lvForce').value='固定'
-  state.stroke={id:e.pointerId,line,lag:+$('lvSmooth').value/100}
+  state.stroke={id:e.pointerId,line,lag:+$('lvSmooth').value/100,peer}
+  if(peer){sharing.draw(line,0);return}
   const geometry=$('proShape').value,axis=$('proAxis').value
   const wetBrush=['wash','mix'].includes(line.brush)
   if(!line.erase&&(geometry||axis||wetBrush)){
@@ -1377,6 +1421,7 @@ const collab=(()=>{
    pts.push(a+(x-a)*k,b+(y-b)*k)
    if(widths)widths.push(end?widths.at(-1):pressure(item,size))
   }
+  if(st.peer){sharing.draw(st.line,start);return}
   const bounds=trace(mine(),st.line,start,true);post('part',{pts:pts.slice(start),widths:widths?.slice(start/2),pos});render(bounds)
  }
  function finish(e){
@@ -1387,6 +1432,7 @@ const collab=(()=>{
    cancel(member(me));render();return
   }
   board.onpointermove(e)
+  if(st.peer){state.stroke=null;sharing.finish(st.line);return}
   if(st.line.pro){state.stroke=null;endPro();commitArt(st.line);return}
   wet.delete(mine());mine().lines.push(st.line);state.stroke=null;mine().redo=[];persist(true)
  }
@@ -1397,7 +1443,7 @@ const collab=(()=>{
   return last&&last.rev===p.rev&&last.a===layer(p)&&canMerge(p)
  }
  function historyMove(undo){
-  if(!writable())return
+  if(!writable()||sharing?.active())return
   const p=mine(),from=undo?p.lines:p.redo,to=undo?p.redo:p.lines
   const user=member(me)
   if(!undo&&canRejoin(user)){user.rejoin=null;$('coMerge').click();return}
@@ -1456,7 +1502,8 @@ const collab=(()=>{
   }
  })
  $('livePNG').onclick=()=>{
-  const a=document.createElement('a');a.href=board.toDataURL();a.download=state.room.name+'.png';a.click()
+  if(sharing?.waiting())return tip('请等协作擦除同步后再导出')
+  const a=document.createElement('a');a.href=exportBoard().toDataURL();a.download=state.room.name+'.png';a.click()
  }
  $('secondTab').onclick=()=>{
   const url=new URL(location.href);url.hash='room-'+state.room.id
@@ -1464,7 +1511,7 @@ const collab=(()=>{
  }
  function cleanup(keep=false){
   if(!state)return
-  resetTouch();layout();ring.hidden=true;events.leave()
+  resetNavigation();layout();events.leave();community?.leave();sharing?.reset()
   stopSel();endPro();pro.close();copied=null;$('proPaste').disabled=true;$('refClose').click()
   $('proAxis').value=$('proShape').value=$('proName').value=''
   for(const input of pro.querySelectorAll('[type=range]')){input.value=0;input.oninput()}
@@ -1476,7 +1523,7 @@ const collab=(()=>{
   $('pointers').replaceChildren();$('liveMembers').replaceChildren()
   out.clearRect(0,0,W,H)
  }
- function mayLeave(){if(lan?.waiting()&&!confirm("仍有笔迹未确认同步，是否离开？"))return false;return !sel&&!state.stroke&&(!state.pending||confirm('图层还未确认保存，请先导出 PNG。仍要离开吗？'))}
+ function mayLeave(){if((lan?.waiting()||sharing?.waiting())&&!confirm("仍有笔迹未确认同步，是否离开？"))return false;return !sel&&!state.stroke&&(!state.pending||confirm('图层还未确认保存，请先导出 PNG。仍要离开吗？'))}
  $('exitLive').onclick=()=>{if(mayLeave()){cleanup();show('lobby');sync()}}
  $('liveCopy').onclick=()=>{
   if(!mayLeave())return
@@ -1488,7 +1535,7 @@ const collab=(()=>{
   cleanup();openStudio(name+' · 副本',null,doc);paint.change()
  }
  window.addEventListener('beforeunload',e=>{
-  if(state&&(state.pending||state.stroke||sel)){e.preventDefault();e.returnValue=true}
+  if(state&&(state.pending||state.stroke||sel||sharing?.waiting())){e.preventDefault();e.returnValue=true}
  })
  window.addEventListener('pagehide',()=>cleanup(true))
  window.addEventListener('storage',e=>{
@@ -1522,7 +1569,7 @@ const collab=(()=>{
    state={room,bc,release,people:new Map(),redo:[],move:-100,queue:Promise.resolve()}
    modal.close();show('lobby');document.body.classList.add('inLive');root.hidden=false
    $('liveName').textContent=room.name;$('liveNumber').textContent='房号 '+room.id
-   $('liveSave').textContent=lan?.e2?'每笔抬笔后提交至服务端':'每笔结束后自动保存到本机'
+   $('liveSave').textContent=lan?.e2?'每笔抬笔后提交至服务端':lan?'临时画室 · 结束前请保存作品':'每笔结束后自动保存到本机'
    for(const data of saved)restore(data)
    $('lvForce').value='等待用笔';member(me).time=Date.now();member(me).watch=watch&&room.owner!==me;members();render();setTool(false);$('lvReset').click()
    say(lan?.e2&&location.protocol==='https:'?'云端合绘 · 请定期导出整房工程。':lan?.e2?'本地联机测试 · 已确认的笔迹保存到本机服务端。请定期导出整房工程。':lan?'本次为临时局域网合绘，结束前请导出 PNG 或请房主保存工程。':'点击「另开窗口」，用不同账号登录，输入口令 2468。若弹窗被拦截，可再次打开本页后手动加入。')
@@ -1778,11 +1825,11 @@ const collab=(()=>{
    for(let i=0;i<seen.length;i++)seen[i]&=pass[i]
   }
  }
- const events=clubEvents({root,board,paper,surface,ordered,nick,say,post,changeRoom,
+ const events=clubEvents({root,exportBoard,paper,surface,ordered,nick,say,post,changeRoom,
   room:()=>state?.room,busy:()=>!!(sel||state?.stroke||drag),
   setView:v=>{zoom=v.zoom;angle=v.angle;adapt()},
   snapshot:()=>{
-   if(sel||state.stroke||ordered().some(p=>p.temp))throw Error('请等大家抬笔并结束选区后再生成作品')
+   if(sel||state.stroke||sharing?.waiting()||ordered().some(p=>p.temp))throw Error('请等大家抬笔、完成同步并结束选区后再生成作品')
    const artists=ordered().filter(p=>p.layers.some(l=>l.visible&&l.opacity&&l.lines.length))
    if(!artists.length)throw Error('先在可见图层画几笔吧')
    return artists.map(p=>nick(p.id))
@@ -1800,7 +1847,7 @@ const collab=(()=>{
  const prefs=el('div','teaPrefs',`<label>压感 <select id="teaCurve" aria-label="压感曲线"><option value="1">标准</option><option value="0.65">轻压</option><option value="1.6">重压</option></select></label>
  <button id="teaTouch" aria-pressed="false" title="仅用笔时，手指不能落墨，双指仍可调整视图">手指绘画</button>`)
  bar.querySelector('.lvView').before(prefs)
- const teaHelp=el('small','teaHelp','双指缩放、平移 · 仅用笔可防手掌落墨 · B 画笔 / E 橡皮 / [ ] 调粗细 / 0 复位')
+ const teaHelp=el('small','teaHelp','双指旋转、缩放、平移 · 按住 R 左右移动鼠标旋转 · B 画笔 / E 橡皮 / 0 复位')
  bar.append(teaHelp)
  const sizeRow=$('liveSize').parentElement
  const extras=el('div','teaExtras','')
@@ -1816,18 +1863,24 @@ const collab=(()=>{
   $(id).setAttribute('aria-expanded',String(on))
  }
  function closeMenu(){toggle('teaRoom','menuOpen',false)}
+ function side(on,chat=false){
+  toggle('teaSide','sideOpen',on)
+  community?.panel(on,chat)
+ }
+ community=lan?.createUI?.({root,nav,capture:events.capture,side,compact})
+ const sharing=lan?lanLayerControls({root,board,compact,side,state:()=>state,nick,allowed,writable,mine,make,render,trace,persist,post,setTool,members,tip}):null
  function layout(){
   closeMenu()
-  toggle('teaSide','sideOpen',!compact.matches)
+  side(!compact.matches)
   toggle('teaTools','toolsOpen',!compact.matches)
  }
  compact.addEventListener('change',layout);layout()
  $('teaRoom').onclick=()=>toggle('teaRoom','menuOpen',!root.classList.contains('menuOpen'))
  $('teaTools').onclick=()=>{
-  if(compact.matches)toggle('teaSide','sideOpen',false)
+  if(compact.matches)side(false)
   toggle('teaTools','toolsOpen',!root.classList.contains('toolsOpen'))
  }
- $('teaSide').onclick=()=>toggle('teaSide','sideOpen',!root.classList.contains('sideOpen'))
+ $('teaSide').onclick=()=>side(!root.classList.contains('sideOpen')||root.classList.contains('chatOpen'))
  menu.addEventListener('click',e=>{if(e.target.closest('button'))closeMenu()})
  root.addEventListener('pointerdown',e=>{
   if(!surface.contains(e.target)&&!menu.contains(e.target)&&e.target!==$('teaRoom'))closeMenu()
@@ -1835,7 +1888,7 @@ const collab=(()=>{
  root.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||root.querySelector('dialog[open]')||sel)return
   if(root.classList.contains('menuOpen')){closeMenu();$('teaRoom').focus()}
-  else if(compact.matches)toggle('teaSide','sideOpen',false)
+  else if(compact.matches||root.classList.contains('chatOpen'))side(false)
  })
  for(const [id,key] of Object.entries({livePen:'B',liveErase:'E',liveUndo:'Ctrl+Z',liveRedo:'Ctrl+Y',lvMove:'H',lvReset:'0'}))$(id).title=$(id).textContent+' · '+key
  const mode=el('span','teaMode','')
@@ -1843,7 +1896,7 @@ const collab=(()=>{
  let penOnly=false
  function showMode(){
   const tool=pan?'拖动':special==='fill'?'填充':special==='pick'?'取色':erase?'橡皮':$('proShape').value?$('proShape').selectedOptions[0].text:$('coBrush').selectedOptions[0].text
-  const label=(penOnly?'仅笔 · ':'')+tool+' '+Math.round(zoom*100)+'%'
+  const label=(penOnly?'仅笔 · ':'')+tool+' '+Math.round(zoom*100)+'%'+(angle?' · '+Math.round(angle)+'°':'')
   if(mode.textContent!==label)mode.textContent=label
  }
 
@@ -1853,88 +1906,34 @@ const collab=(()=>{
   $('teaTouch').setAttribute('aria-pressed',String(on))
  }
  $('teaTouch').onclick=()=>touchMode(!penOnly)
- const ring=el('div','teaRing','')
- ring.hidden=true;surface.append(ring)
- surface.addEventListener('pointermove',e=>{
-  ring.hidden=e.target!==board||e.pointerType==='touch'||!!(pan||special||sel||events.following()||!state||!allowed(me))
-  if(ring.hidden)return
-  const r=surface.getBoundingClientRect(),d=Math.max(4,Math.hypot(mat.a,mat.b)*(state.stroke?.line.widths?.at(-1)??+$('liveSize').value))
-  ring.style.cssText='width:'+d+'px;height:'+d+'px;transform:translate('+(e.clientX-r.left-d/2)+'px,'+(e.clientY-r.top-d/2)+'px)'
+ const artCursor=makeArtCursor(surface,board,()=>{
+  if(!state||pan||drag||sel||events.following()||!allowed(me))return null
+  const line=state.stroke?.line
+  if(!line&&special==='pick')return null
+  if(!line&&special==='fill')return {kind:'fill',color:$('liveColor').value}
+  // Use the recorded tip after smoothing and pressure, including the stylus eraser.
+  return {kind:(line?.erase??erase)?'erase':'pen',matrix:mat,
+   size:line?.widths?.at(-1)??line?.size??+$('liveSize').value,
+   tip:line&&{x:line.pts.at(-2),y:line.pts.at(-1)}}
  })
- surface.addEventListener('pointerleave',()=>ring.hidden=true)
- // Delay taps (especially flood fill) until a second finger can be distinguished.
- const fingers=new Map()
- let pending=null,pinch=null,navigating=false
- function resetTouch(){fingers.clear();pending=pinch=null;navigating=false}
- function pair(){
-  const [a,b]=fingers.values()
-  return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.max(8,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
- }
- function handleTouch(e){
-  if(!state)return
-  const id=e.pointerId,down=e.type==='pointerdown',move=e.type==='pointermove'
-  if(e.pointerType!=='touch'){
-   if(down&&e.pointerType==='pen'){
-    if(fingers.has(state.stroke?.id)){cancel(member(me));render()}
-    resetTouch()
+ $('liveSize').addEventListener('input',artCursor.refresh)
+ const bucketIcon=$('bucket').querySelector('svg').cloneNode(true)
+ bucketIcon.setAttribute('aria-hidden','true')
+ $('teamFill').prepend(bucketIcon)
+ const resetNavigation=canvasNavigation({
+  root,area:surface,board,cursor:artCursor,
+  ready:()=>!!state&&!sel&&!drag&&!events.following(),
+  ignore:e=>{
+   if(e.type==='pointerdown'&&(root.classList.contains('menuOpen')||compact.matches&&root.classList.contains('sideOpen'))){
+    closeMenu();if(compact.matches)side(false);e.stopImmediatePropagation();return true
    }
-   return
-  }
-  if(e.target===mini||sel||events.following()){
-   if(fingers.has(id))resetTouch()
-   if(penOnly&&sel)e.stopImmediatePropagation()
-   return
-  }
-  e.stopImmediatePropagation()
-  if(down){
-   ring.hidden=true
-   if(drag||state.stroke&&!fingers.has(state.stroke.id))return
-   const onPaper=e.target===board
-   ;(onPaper?board:surface).setPointerCapture(id)
-   fingers.set(id,e)
-   if(fingers.size===1){
-    navigating=pan||!onPaper
-    if(!navigating&&!penOnly)pending=e
-   }else{
-    pending=null;navigating=true
-    if(state.stroke){const first=state.stroke.id;cancel(member(me));render();board.setPointerCapture(first)}
-    pinch=pair()
-   }
-   return
-  }
-  if(!fingers.has(id))return
-  const prev=fingers.get(id)
-  if(move){
-   fingers.set(id,e)
-   if(fingers.size>=2){
-    const next=pair()
-    ox+=next.x-pinch.x;oy+=next.y-pinch.y
-    magnify(next.d/pinch.d,{clientX:next.x,clientY:next.y})
-    pinch=next
-   }else if(navigating){
-    if(!penOnly||pan){ox+=e.clientX-prev.clientX;oy+=e.clientY-prev.clientY;adapt()}
-   }else{
-    if(pending&&!special&&Math.hypot(e.clientX-pending.clientX,e.clientY-pending.clientY)>3){
-     board.onpointerdown(pending);pending=null
-    }
-    if(state.stroke?.id===id)board.onpointermove(e)
-   }
-   return
-  }
-  if(e.type==='pointerup'&&pending&&!navigating&&!penOnly)board.onpointerdown(pending)
-  if(state.stroke?.id===id)finish(e)
-  fingers.delete(id);pending=null
-  pinch=fingers.size>=2?pair():null
-  if(!fingers.size)resetTouch()
- }
- for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])root.addEventListener(type,handleSurface,true)
- function handleSurface(e){
-  if(!surface.contains(e.target))return
-  if(e.type==='pointerdown'&&(root.classList.contains('menuOpen')||compact.matches&&root.classList.contains('sideOpen'))){
-   closeMenu();if(compact.matches)toggle('teaSide','sideOpen',false);e.stopImmediatePropagation();return
-  }
-  handleTouch(e)
- }
+   if(sel&&penOnly&&e.pointerType==='touch')e.stopImmediatePropagation()
+   return e.target===mini
+  },
+  pan:()=>pan,penOnly:()=>penOnly,strokeId:()=>state?.stroke?.id,tapOnly:()=>!!special,
+  cancelStroke:()=>{cancel(member(me));render()},
+  read:viewNow,apply:applyView
+ })
 
  if(lan){
   lan.setup({prepareLayers,known(){

@@ -1,0 +1,36 @@
+/* Rotation is local to the view. Keep the drawing cursor out of the way while R is held. */
+.turning,.turning canvas{cursor:ew-resize!important}
+.turning .artCursor{display:none}
+dialog.colorEditor{padding:0;width:min(94vw,410px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;border:none;border-radius:20px;color:#213e53;background:white}
+dialog.colorEditor::before{display:none}
+.colorEditor form{display:grid;gap:12px;padding:18px 18px max(18px,env(safe-area-inset-bottom));margin:0}
+.colorEditor :is(.colorTitle,.colorMode,.colorActions,.colorHex){display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
+.colorTitle strong{font-size:20px}
+.colorEditor button,.colorActions label{font-size:15px;font-weight:600;border-radius:12px;min-height:44px;padding:9px 16px}
+.colorEditor .colorCancel{color:#4b6573;background:#eff5f5}
+.colorCompare{display:grid;grid-template-columns:1fr 1fr;text-align:center;color:#566d79;font-size:12px}
+.colorCompare span{height:62px;display:block;margin-bottom:5px;box-shadow:inset 0 0 0 1px #14293018}
+.colorCompare div:first-child span{border-radius:12px 0 0 12px}
+.colorCompare div:last-child span{border-radius:0 12px 12px 0}
+.colorMode{font-weight:bold}
+.colorMode small{font-size:12px;color:#52707b;letter-spacing:0;font-weight:400}
+.rgbLine{display:grid;grid-template-columns:40px minmax(0,1fr) 64px;align-items:center;gap:12px;font-size:14px}
+.colorEditor input{margin:0;min-width:0;max-width:none}
+.colorEditor input[type=text]{font:600 16px/1.3 Consolas,monospace;border:1px solid #cbdedf;border-radius:10px;text-align:center;padding:10px 4px;background:white;font-variant-numeric:tabular-nums}
+.colorEditor input:focus-visible,.colorEditor button:focus-visible,.colorActions label:focus-within{outline:2px solid #08796f;outline-offset:2px}
+.colorEditor input[type=range]{appearance:none;-webkit-appearance:none;cursor:pointer;border:0;padding:0;width:100%;height:42px;background:linear-gradient(90deg,var(--start),var(--end)) center / 100% 14px no-repeat;border-radius:0}
+.colorEditor input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #416475,0 2px 5px #142e4744;background:var(--chosen)}
+.colorEditor input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #416475;background:var(--chosen)}
+.colorEditor .colorHex{padding-top:12px;border-top:1px solid #e2ecec}
+.colorEditor .colorHex input{width:55%;letter-spacing:1px}
+.colorWarning{color:#ad3c3e;font-size:13px}
+.colorWarning:empty{display:none}
+.colorActions label{position:relative;display:grid;place-items:center;margin:0;background:#e8f4f2;color:#11665f;overflow:hidden;cursor:pointer}
+.colorActions input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.colorActions button{flex:1;background:#08796f;color:#fff}
+.colorActions button:disabled{opacity:.45}
+@media(max-height:540px),(max-width:354px){
+ .colorEditor form{gap:7px;padding:12px}
+ .colorCompare span{height:36px}
+ .rgbLine{gap:8px;grid-template-columns:36px minmax(0,1fr) 56px}
+}

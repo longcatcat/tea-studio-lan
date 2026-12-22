@@ -1,0 +1,132 @@
+/* The LAN lobby and the room use the existing spring theme. */
+body .lanStart{margin:clamp(12px,5vh,64px) auto;padding:clamp(16px,4.5vw,26px)}
+body .lanStart .banner{display:flex;align-items:flex-end;padding:12px}
+.lanStart .banner span{background:#fffffff0;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:1px;padding:5px 11px;color:#155553}
+body .lanStart h1{margin:18px 0 4px;letter-spacing:.5px}
+.lanStart form>label{display:block;font-size:14px;font-weight:600;margin:14px 0 0}
+.lanStart form>label input,#lgName{display:block;width:100%;margin:6px 0 0;font-size:16px;border:1px solid #cadedd;background:#f9fcfc;padding:10px 12px;border-radius:11px;color:#213e56}
+.lanStart input:focus-visible,.lanChoices label:focus-within,#lanGallery :focus-visible{outline:2px solid #078378;outline-offset:2px}
+.lanChoices{border:0;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.lanChoices legend{font-size:14px;font-weight:bold;margin-bottom:8px;padding:0}
+.lanChoices label{display:flex;align-items:center;gap:7px;margin:0;padding:12px 9px;border:1px solid #d6e4e6;border-radius:13px;cursor:pointer}
+.lanChoices label:has(:checked){border-color:#078378;background:#e8f8f3;color:#086c63;box-shadow:inset 0 0 0 .5px #078378}
+.lanChoices input[type=radio]{width:16px;height:16px;accent-color:#078378;flex:none;margin:0;padding:0}
+body .lanChoices small{font-size:12px;display:block;letter-spacing:0;font-weight:400;line-height:1.4;margin-top:4px}
+#lanEnter{width:100%;font-size:16px;margin-top:16px;min-height:46px;font-weight:700}
+body .lanStart .lanNote,body .lanStart .lanVersion{font-size:12px;color:#57737c;letter-spacing:0}
+body .lanStart .lanNote{border-top:1px solid #e1eeeb;margin:18px 0 6px;padding-top:12px}
+.lanStart [role=alert]:empty{display:none}
+body .lanStart [role=alert]{color:#9b3b30}
+#liveRoom .teaNav #teaChat.unread{background:#ffebd7;color:#984200}
+#liveRoom:not(.chatOpen) :is(.liveChatTitle,#messages,.lanEmoji,#chatForm),
+#liveRoom.chatOpen .liveSide>:not(.liveChatTitle,#messages,.lanEmoji,#chatForm){display:none}
+#liveRoom.chatOpen .liveSide{padding:12px;overflow:hidden;gap:8px}
+#liveRoom .liveChatTitle{padding:0;border:0}
+#liveRoom #messages{min-height:0;overscroll-behavior:contain;border-block:1px solid #dfedee;padding:8px 0}
+#messages:empty::before{content:'和大家打个招呼吧';color:#627888;font-size:14px}
+.lanEmoji{display:flex;gap:4px}
+#liveRoom .lanEmoji button{flex:1;min-width:0;font-size:18px;padding:4px 0;background:#f3f8f8}
+#liveRoom.shortChat .lanEmoji{display:none}
+#liveRoom.shortChat .liveSide{padding-block:3px;gap:3px}
+#liveRoom #chatBox{padding:10px 9px;border:1px solid #c7dedd;border-radius:10px}
+.lanViewer{display:none;background:#f8fffc;color:#116d63;border:1px solid #cce5de;padding:7px 11px;border-radius:12px;font-size:14px;gap:6px;align-items:center;justify-content:space-between}
+.lanViewer button{flex:none;min-height:38px}
+#liveRoom.viewOnly .lanViewer{display:flex}
+#liveRoom.viewOnly :is(.ownLayers,.liveBrush),#liveRoom.viewOnly:not(.coEditing) .liveOptions>:not(.lvView),#liveRoom.viewOnly #teaPeople>small{display:none}
+#lanGallery{width:min(94vw,760px);max-height:94dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(14px,3vw,24px);border-radius:20px;box-shadow:0 18px 64px #15364f38}
+#lanGallery::before{display:none}
+#lanGallery :is(header,footer,form){position:static;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:0;background:none;border:0;width:auto;height:auto}
+#lanGallery h2{font-size:21px;margin:0}
+#lanGallery p{font-size:13px;line-height:1.6;margin:10px 0;color:#526e78;overflow-wrap:anywhere}
+#lanGallery :is(button,a){flex:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:10px;text-decoration:none}
+#lanGallery #lgName{min-width:0;margin:0}
+#lgPreview{display:grid;place-items:center;background:#edf6f5;border:1px solid #daebe8;border-radius:12px;overflow:hidden;margin:14px 0;min-height:clamp(92px,22vh,210px)}
+#lgImage{display:block;width:100%;max-height:49dvh;object-fit:contain}
+#lgEmpty{padding:14px;font-size:14px;text-align:center;color:#356a72}
+#lgList{width:100%;border:1px solid #d4e5e3;background:white;border-radius:10px;padding:10px;font-size:16px;color:#244e58}
+#lgSave{background:#08796f;color:white}
+#lanGallery #lgRemove{background:#fff2ed;color:#a9402d}
+#lanGallery #lgNotice{margin-bottom:0;color:#096e63}
+#lanGallery [hidden],#lanGallery #lgNotice:empty,.lanViewer [hidden]{display:none!important}
+@media(max-width:1100px),(max-height:600px){
+ #liveRoom.chatOpen .liveSide{top:var(--chat-top,56px);height:var(--chat-height,calc(100dvh - 62px));bottom:auto;z-index:7;padding-bottom:max(9px,env(safe-area-inset-bottom))}
+}
+@media(max-width:510px){
+ #liveRoom .teaNav{justify-content:space-between;flex:1}
+ #liveRoom #liveName{display:none}
+ #liveRoom .teaNav button{flex:1;white-space:nowrap;padding:6px 4px}
+ #liveRoom .lanViewer{font-size:13px}
+ #liveRoom.chatOpen .liveSide{width:calc(100% - 10px)}
+}
+@media(max-width:410px){
+ #liveRoom .liveHead:before{display:none}
+ #liveRoom .teaNav button{min-width:0;font-size:12px;padding-inline:2px}
+ #liveRoom #stopFollow:not([hidden]){position:absolute;top:100%;right:6px}
+ .lanChoices label{padding:9px 6px;gap:5px}
+ body .lanChoices small{font-size:11px}
+}
+@media(max-height:450px){
+ #liveRoom.chatOpen .liveSide{gap:3px;padding:4px 8px}
+ #liveRoom .liveChatTitle{font-size:13px}
+ #liveRoom .liveChatTitle button,#liveRoom .lanEmoji button{min-height:30px;padding:3px 8px}
+}
+
+/* Local layer visibility and permission to use the eraser. */
+#liveRoom #teaPeople{scrollbar-width:thin}
+#liveRoom:not(.chatOpen) #teaPeople>*{flex-shrink:0}
+#liveRoom #liveMembers{max-height:clamp(165px,32dvh,360px);scrollbar-width:thin}
+#liveRoom.viewOnly #liveMembers{max-height:none}
+#liveRoom .peerView,#liveRoom .erasePermission{font-size:13px}
+.peerModes,.peerLayer,.erasePermission label,.peerEraseBar:not([hidden]),#peerFadeRow:not([hidden]){
+ display:flex;align-items:center;gap:5px
+}
+.peerModes strong{margin-right:auto}
+#liveRoom .peerModes button,.peerLayer button,.peerMode{
+ font:600 12px "Microsoft YaHei",sans-serif;background:#eff6f6;border:0;border-radius:8px;color:#265764;cursor:pointer;padding:7px 10px
+}
+#liveRoom .peerModes button[aria-pressed=true]{background:var(--mint);color:white}
+.peerView small,.erasePermission small{display:block;line-height:1.6;margin-top:5px}
+#peerFadeRow{margin:6px 0 0;font-size:12px;color:#206a63}
+#peerFade{flex:1;min-width:50px;max-width:none}
+#peerPercent{min-width:35px;text-align:right;font-variant-numeric:tabular-nums}
+.peerCard{border:1px solid var(--edge);border-radius:12px;margin:4px 0;overflow:hidden}
+#liveRoom .peerCard .personRow{margin:0;border-radius:0;background:#f2f8fa;padding:6px 8px;gap:6px}
+#liveRoom #liveMembers .personRow b,.peerLayer>span,.peerEraseBar span{
+ min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+#liveRoom #liveMembers .personRow i{width:8px;height:8px}
+.peerLayer{padding:5px 8px;gap:6px;font-size:12px}
+.peerLayer+.peerLayer{border-top:1px solid #eef3f5}
+.peerLayer>span{flex:1}
+.peerLayer select{padding:6px 4px;background:#f3f6fa;color:#32576b;max-width:45%}
+.peerLayer select:focus-visible,.erasePermission input:focus-visible{outline:2px solid #ca6c21;outline-offset:2px}
+#liveRoom .peerLayer button{padding:7px 9px;background:#ffefea;color:#a33e2e}
+#liveRoom .peerLayer button[aria-pressed=true]{background:#a33e2e;color:white}
+.peerLayer .noErase{min-width:54px;text-align:center}
+.peerAll{color:#537282}
+#liveRoom .erasePermission{border-radius:11px;background:#f3f7fa;padding:8px 10px;margin-top:8px}
+#liveRoom .erasePermission:has(input:checked){background:#fff3e7;color:#8b4323}
+.erasePermission label{margin:0;cursor:pointer;font-weight:600;justify-content:space-between}
+#liveRoom .erasePermission input{
+ order:1;position:relative;appearance:none;-webkit-appearance:none;flex:none;margin:0;
+ width:36px;height:21px;background:#81959f;border-radius:18px;padding:0;border:0
+}
+.erasePermission input::after{content:"";position:absolute;left:3px;top:3px;width:15px;height:15px;background:white;border-radius:100%}
+#liveRoom .erasePermission input:checked{background:#ad4c24}
+.erasePermission input:checked::after{left:18px}
+.erasePermission input:disabled{opacity:.45}
+.peerEraseBar{background:#fff4e9;border:1px solid #f5ceac;color:#8c3e24;border-radius:11px;padding:5px 10px;font-size:13px;gap:8px}
+.peerEraseBar span{flex:1}
+.peerEraseBar strong,.peerEraseBar button{flex:none}
+#liveRoom .peerEraseBar button{background:#9f462b;color:white;font-size:12px;padding:7px 10px}
+.eraseNotice{pointer-events:none;position:absolute;max-width:92%;top:10px;left:50%;transform:translateX(-50%);
+ background:#234654ee;color:white;border-radius:11px;padding:9px 14px;z-index:4;font-size:13px;overflow-wrap:anywhere}
+.eraseNotice:empty{display:none}
+@media(max-width:1100px),(max-height:600px){
+ #liveRoom .peerLayer select,#liveRoom .erasePermission label,#liveRoom .peerEraseBar button{min-height:38px}
+ #liveRoom .erasePermission{padding:4px 10px 8px}
+ #liveRoom .erasePermission small{margin:0}
+ #liveRoom .peerLayer .noErase{min-width:57px}
+ #liveRoom .peerEraseBar{padding:3px 6px;font-size:12px}
+ #liveRoom #liveMembers{max-height:clamp(180px,36dvh,330px)}
+}
